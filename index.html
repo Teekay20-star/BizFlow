@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>BizFlow — Business Manager</title>
+<style>
+:root{--green:#123b32;--lime:#c8f169;--bg:#f4f6f3;--card:#fff;--ink:#17231e;--muted:#68766f;--line:#e5ebe6;--red:#b43d35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 22px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:1050px;margin:auto}.brand{font-size:21px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--lime)}.sub{font-size:12px;color:#d5e2dc}
+main{max-width:1050px;margin:auto;padding:18px 14px 90px}.tabs{display:flex;gap:7px;overflow:auto;padding:12px 0 4px;max-width:1050px;margin:auto}
+.tab{border:1px solid #ffffff38;background:#ffffff12;color:#fff;border-radius:22px;padding:8px 13px;white-space:nowrap;font-weight:650}.tab.active{background:var(--lime);color:var(--green);border-color:var(--lime)}
+h1{font-size:25px;margin:5px 0 2px;letter-spacing:-.7px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}.metric{font-size:23px;font-weight:800;letter-spacing:-.7px;margin-top:5px}.metric-label{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:white;font-weight:700;font-size:14px;cursor:pointer}.secondary{background:#eaf0eb;color:var(--green)}.danger{background:#fff0ef;color:var(--red)}.full{width:100%}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9e2dc;border-radius:10px;background:white;font:inherit;margin:5px 0 12px;color:var(--ink)}label{font-size:12px;font-weight:700;color:#526159}form{margin-top:8px}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#edf4ee;color:#24563e;font-weight:700}.pill.pending{background:#fff3dc;color:#805700}.empty{padding:22px;text-align:center;color:var(--muted)}
+.notice{background:#edf4ee;border-radius:12px;padding:12px;font-size:13px;color:#345344;margin:12px 0}
+.hidden{display:none!important}.right{text-align:right}.small{font-size:12px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:9px 12px;text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding-top:25px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">Biz<span>Flow</span></div><div class="sub">Your business, under control.</div></div><div class="sub" id="today"></div></div>
+ <nav class="tabs" id="tabs">
+  <button class="tab active" data-page="dashboard">Overview</button>
+  <button class="tab" data-page="orders">Orders</button>
+  <button class="tab" data-page="products">Products</button>
+  <button class="tab" data-page="customers">Customers</button>
+  <button class="tab" data-page="expenses">Expenses</button>
+  <button class="tab" data-page="reports">Reports</button>
+  <button class="tab" data-page="settings">Settings</button>
+ </nav>
+</header>
+<main>
+<section id="dashboard" class="page">
+ <h1>Business overview</h1><div class="muted" id="businessLabel">Your sales and activity at a glance.</div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Sales received</div><div class="metric" id="salesMetric">$0.00</div><div class="small muted">Recorded payments</div></div>
+  <div class="card"><div class="metric-label">Outstanding</div><div class="metric" id="outstandingMetric">$0.00</div><div class="small muted">Unpaid order balances</div></div>
+  <div class="card"><div class="metric-label">Expenses</div><div class="metric" id="expenseMetric">$0.00</div><div class="small muted">Expenses recorded</div></div>
+  <div class="card"><div class="metric-label">Estimated net</div><div class="metric" id="netMetric">$0.00</div><div class="small muted">Payments minus expenses</div></div>
+ </div>
+ <div class="actions"><button onclick="showPage('orders')">＋ New order</button><button class="secondary" onclick="showPage('products')">＋ Add product</button></div>
+ <div class="card"><div class="section-head"><h2>Recent orders</h2><button class="secondary" onclick="showPage('orders')">View all</button></div><div id="recentOrders"></div></div>
+ <div class="notice">Demo mode: your information is saved in this browser on this device. Export a backup regularly. This version does not yet sync between devices or verify EcoCash payments automatically.</div>
+</section>
+
+<section id="orders" class="page hidden">
+ <div class="section-head"><div><h1>Orders</h1><div class="muted">Record customer orders and payments.</div></div><button onclick="toggleForm('orderForm')">＋ New</button></div>
+ <div class="card hidden" id="orderForm"><h2>Create an order</h2>
+  <form id="addOrder">
+   <label>Customer name</label><input name="customer" required placeholder="e.g. Tariro Moyo">
+   <label>Phone number (optional)</label><input name="phone" placeholder="e.g. 077...">
+   <label>Order description</label><input name="description" required placeholder="e.g. 2 shirts, size M">
+   <div class="row"><div><label>Total amount ($)</label><input name="total" type="number" min="0.01" step="0.01" required placeholder="25"></div><div><label>Amount paid ($)</label><input name="paid" type="number" min="0" step="0.01" value="0"></div></div>
+   <label>Payment method</label><select name="method"><option>EcoCash (recorded manually)</option><option>Cash</option><option>Bank transfer</option><option>Other</option></select>
+   <button class="full">Save order</button>
+  </form>
+ </div>
+ <div class="card"><input id="orderSearch" placeholder="Search orders..." oninput="renderOrders()"><div id="orderList"></div></div>
+</section>
+
+<section id="products" class="page hidden">
+ <div class="section-head"><div><h1>Products</h1><div class="muted">Keep a simple record of products and stock.</div></div><button onclick="toggleForm('productForm')">＋ Add</button></div>
+ <div class="card hidden" id="productForm"><h2>Add product</h2><form id="addProduct">
+  <label>Product name</label><input name="name" required placeholder="e.g. Blue T-shirt">
+  <div class="row"><div><label>Selling price ($)</label><input name="price" type="number" min="0" step="0.01" required></div><div><label>Quantity in stock</label><input name="stock" type="number" min="0" step="1" value="0" required></div></div>
+  <button class="full">Save product</button>
+ </form></div>
+ <div class="card"><div id="productList"></div></div>
+</section>
+
+<section id="customers" class="page hidden">
+ <h1>Customers</h1><div class="muted">Customers are added when you create orders.</div>
+ <div class="card"><div id="customerList"></div></div>
+</section>
+
+<section id="expenses" class="page hidden">
+ <div class="section-head"><div><h1>Expenses</h1><div class="muted">Record business spending.</div></div><button onclick="toggleForm('expenseForm')">＋ Add</button></div>
+ <div class="card hidden" id="expenseForm"><h2>Record expense</h2><form id="addExpense">
+  <label>Description</label><input name="description" required placeholder="e.g. Delivery fuel">
+  <label>Amount ($)</label><input name="amount" type="number" min="0.01" step="0.01" required>
+  <button class="full">Save expense</button>
+ </form></div>
+ <div class="card"><div id="expenseList"></div></div>
+</section>
+
+<section id="reports" class="page hidden">
+ <h1>Reports</h1><div class="muted">A summary of all records on this device.</div>
+ <div class="card" id="reportSummary"></div>
+ <div class="actions"><button onclick="downloadCSV()">Download orders CSV</button><button class="secondary" onclick="downloadBackup()">Export full backup</button></div>
+</section>
+
+<section id="settings" class="page hidden">
+ <h1>Settings</h1><div class="muted">Personalise your business workspace.</div>
+ <div class="card"><form id="businessForm"><label>Business name</label><input name="business" id="businessName" placeholder="My Business"><label>Currency symbol</label><select name="currency" id="currency"><option value="$">USD ($)</option><option value="Z$">Zimbabwe dollar (Z$)</option><option value="R">Rand (R)</option></select><button class="full">Save settings</button></form></div>
+ <div class="card"><h2>Data safety</h2><p class="muted">Export a backup before changing phones or clearing browser data.</p><div class="actions"><button onclick="downloadBackup()">Export backup</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button><input class="hidden" id="restoreFile" type="file" accept="application/json" onchange="restoreBackup(event)"></div><button class="danger full" onclick="clearData()">Delete all local data</button></div>
+</section>
+</main>
+<footer>BizFlow MVP • Local demo version • Keep your records backed up</footer>
+<script>
+const KEY='bizflow_mvp_v1';
+let db=load();
+function fresh(){return {business:'My Business',currency:'$',products:[],orders:[],expenses:[]}}
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function money(n){return (db.currency||'$')+Number(n||0).toFixed(2)}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function date(){return new Date().toLocaleDateString()}
+document.getElementById('today').textContent=date();
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
+document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page)});
+function toggleForm(id){document.getElementById(id).classList.toggle('hidden')}
+function paidTotal(){return db.orders.reduce((s,o)=>s+Number(o.paid),0)}
+function dueTotal(){return db.orders.reduce((s,o)=>s+Math.max(0,Number(o.total)-Number(o.paid)),0)}
+function expenseTotal(){return db.expenses.reduce((s,e)=>s+Number(e.amount),0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.getElementById('businessLabel').textContent=db.business+' • Sales and activity at a glance.';
+ document.getElementById('salesMetric').textContent=money(paidTotal());document.getElementById('outstandingMetric').textContent=money(dueTotal());document.getElementById('expenseMetric').textContent=money(expenseTotal());document.getElementById('netMetric').textContent=money(paidTotal()-expenseTotal());
+ document.getElementById('businessName').value=db.business;document.getElementById('currency').value=db.currency;
+ const recent=[...db.orders].reverse().slice(0,5);document.getElementById('recentOrders').innerHTML=recent.length?recent.map(orderHTML).join(''):'<div class="empty">No orders yet. Create your first order.</div>';
+ renderOrders();renderProducts();renderCustomers();renderExpenses();renderReports();
+}
+function orderHTML(o){let due=Math.max(0,o.total-o.paid);return `<div class="item"><div><b>${esc(o.customer)}</b><div class="muted">${esc(o.description)} • ${esc(o.date)}</div><div class="small muted">${money(o.paid)} paid of ${money(o.total)}</div></div><div class="right"><b>${money(o.total)}</b><div class="pill ${due?'pending':''}">${due?'Due '+money(due):'Paid'}</div></div></div>`}
+function renderOrders(){let q=(document.getElementById('orderSearch')?.value||'').toLowerCase();let arr=[...db.orders].reverse().filter(o=>(o.customer+' '+o.description).toLowerCase().includes(q));document.getElementById('orderList').innerHTML=arr.length?arr.map(o=>`<div>${orderHTML(o)}<div class="actions"><button class="secondary" onclick="addPayment('${o.id}')">＋ Record payment</button><button class="danger" onclick="deleteOrder('${o.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No matching orders yet.</div>'}
+function renderProducts(){document.getElementById('productList').innerHTML=db.products.length?[...db.products].reverse().map(p=>`<div class="item"><div><b>${esc(p.name)}</b><div class="muted">${p.stock} in stock</div></div><div class="right"><b>${money(p.price)}</b><div class="small muted"><button class="secondary" onclick="adjustStock('${p.id}')">Adjust stock</button> <button class="danger" onclick="deleteProduct('${p.id}')">×</button></div></div></div>`).join(''):'<div class="empty">No products added yet.</div>'}
+function renderCustomers(){let map={};db.orders.forEach(o=>{map[o.customer]=map[o.customer]||{phone:o.phone,orders:0,due:0};map[o.customer].orders++;map[o.customer].due+=Math.max(0,o.total-o.paid)});let entries=Object.entries(map);document.getElementById('customerList').innerHTML=entries.length?entries.map(([n,v])=>`<div class="item"><div><b>${esc(n)}</b><div class="muted">${esc(v.phone||'No phone recorded')} • ${v.orders} order(s)</div></div><b>${money(v.due)} due</b></div>`).join(''):'<div class="empty">Customers will appear here when orders are recorded.</div>'}
+function renderExpenses(){document.getElementById('expenseList').innerHTML=db.expenses.length?[...db.expenses].reverse().map(e=>`<div class="item"><div><b>${esc(e.description)}</b><div class="muted">${e.date}</div></div><div><b>${money(e.amount)}</b> <button class="danger" onclick="deleteExpense('${e.id}')">×</button></div></div>`).join(''):'<div class="empty">No expenses recorded.</div>'}
+function renderReports(){document.getElementById('reportSummary').innerHTML=`<div class="item"><span>Total orders</span><b>${db.orders.length}</b></div><div class="item"><span>Total sales value</span><b>${money(db.orders.reduce((s,o)=>s+o.total,0))}</b></div><div class="item"><span>Payments received</span><b>${money(paidTotal())}</b></div><div class="item"><span>Outstanding</span><b>${money(dueTotal())}</b></div><div class="item"><span>Expenses</span><b>${money(expenseTotal())}</b></div><div class="item"><span>Estimated net cash</span><b>${money(paidTotal()-expenseTotal())}</b></div>`}
+document.getElementById('addOrder').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),total=+f.get('total'),paid=+f.get('paid');if(paid>total){alert('Amount paid cannot exceed order total.');return}db.orders.push({id:id(),customer:f.get('customer').trim(),phone:f.get('phone').trim(),description:f.get('description').trim(),total,paid,method:f.get('method'),date:date()});e.target.reset();document.getElementById('orderForm').classList.add('hidden');save();showPage('orders')});
+document.getElementById('addProduct').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);db.products.push({id:id(),name:f.get('name').trim(),price:+f.get('price'),stock:+f.get('stock')});e.target.reset();document.getElementById('productForm').classList.add('hidden');save()});
+document.getElementById('addExpense').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);db.expenses.push({id:id(),description:f.get('description').trim(),amount:+f.get('amount'),date:date()});e.target.reset();document.getElementById('expenseForm').classList.add('hidden');save()});
+document.getElementById('businessForm').addEventListener('submit',e=>{e.preventDefault();db.business=document.getElementById('businessName').value.trim()||'My Business';db.currency=document.getElementById('currency').value;save();alert('Settings saved.')});
+function addPayment(i){let o=db.orders.find(x=>x.id===i);if(!o)return;let remaining=o.total-o.paid;let v=prompt('Payment amount received (remaining '+money(remaining)+')');if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||n<=0||n>remaining){alert('Enter a valid amount not greater than the balance.');return}o.paid+=n;save()}
+function adjustStock(i){let p=db.products.find(x=>x.id===i);let v=prompt('Enter new stock quantity:',p.stock);if(v===null)return;let n=Number(v);if(!Number.isInteger(n)||n<0){alert('Enter a whole number, 0 or more.');return}p.stock=n;save()}
+function deleteOrder(i){if(confirm('Delete this order?')){db.orders=db.orders.filter(x=>x.id!==i);save()}}
+function deleteProduct(i){if(confirm('Delete this product?')){db.products=db.products.filter(x=>x.id!==i);save()}}
+function deleteExpense(i){if(confirm('Delete this expense?')){db.expenses=db.expenses.filter(x=>x.id!==i);save()}}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function downloadBackup(){download('bizflow-backup.json',JSON.stringify(db,null,2),'application/json')}
+function downloadCSV(){let rows=[['Date','Customer','Phone','Description','Total','Paid','Balance','Payment method'],...db.orders.map(o=>[o.date,o.customer,o.phone,o.description,o.total,o.paid,o.total-o.paid,o.method])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('bizflow-orders.csv',csv,'text/csv')}
+function restoreBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.orders)||!Array.isArray(d.products)||!Array.isArray(d.expenses))throw Error();db={...fresh(),...d};save();alert('Backup restored.')}catch(err){alert('That backup file is not valid.')}};r.readAsText(file)}
+function clearData(){if(confirm('This permanently deletes all BizFlow data saved in this browser. Export a backup first. Continue?')){db=fresh();save();alert('Local data cleared.')}}
+render();
+</script>
+</body>
+</html>
